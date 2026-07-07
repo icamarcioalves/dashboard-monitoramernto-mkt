@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colégio Lucê - Monitoramento de Conteúdo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul-prime: #041B61;
+            --laranja-sec: #AA5956;
+            --branco: #FFFFFF;
+            --cinza-claro: #F5F7FA;
+            --texto-escuro: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--cinza-claro);
+            color: var(--texto-escuro);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Menu Lateral */
+        sidebar {
+            width: 280px;
+            background-color: var(--azul-prime);
+            color: var(--branco);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .logo-area {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .logo-area h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo-area span {
+            font-size: 11px;
+            color: var(--laranja-sec);
+            display: block;
+            margin-top: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 12px;
+        }
+
+        .nav-links a {
+            color: var(--branco);
+            text-decoration: none;
+            display: block;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: var(--laranja-sec);
+            transform: translateX(5px);
+        }
+
+        /* Conteúdo Principal */
+        main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--azul-prime);
+            padding-bottom: 10px;
+        }
+
+        .page-header h2 {
+            color: var(--azul-prime);
+            font-size: 24px;
+        }
+
+        /* Dashboard Flex & Grids */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card-metrica {
+            background-color: var(--branco);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            border-left: 4px solid var(--azul-prime);
+        }
+
+        .card-metrica.destaque {
+            border-left-color: var(--laranja-sec);
+        }
+
+        .card-metrica p {
+            font-size: 11px;
+            color: #777;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .card-metrica h3 {
+            font-size: 22px;
+            color: var(--azul-prime);
+            margin-top: 5px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-container {
+            background-color: var(--branco);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        /* Formulários */
+        .form-container {
+            background-color: var(--branco);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        .form-section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--laranja-sec);
+            margin-bottom: 15px;
+            font-weight: 700;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 5px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--azul-prime);
+            font-size: 13px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--azul-prime);
+            outline: none;
+        }
+
+        .btn-enviar {
+            background-color: var(--azul-prime);
+            color: var(--branco);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-enviar:hover {
+            background-color: var(--laranja-sec);
+        }
+
+        /* Calendário */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            background-color: var(--branco);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        .calendar-day-head {
+            text-align: center;
+            font-weight: 600;
+            color: var(--azul-prime);
+            padding: 10px 0;
+            font-size: 13px;
+        }
+
+        .calendar-day {
+            min-height: 110px;
+            border: 1px solid #eee;
+            padding: 8px;
+            border-radius: 6px;
+            background-color: #fafafa;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .day-number {
+            font-weight: 600;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .event-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+            max-height: 80px;
+        }
+
+        .event-tag {
+            background-color: var(--laranja-sec);
+            color: var(--branco);
+            font-size: 10px;
+            padding: 4px 6px;
+            border-radius: 4px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .event-tag:hover {
+            opacity: 0.9;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--branco);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .link-drive {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--azul-prime);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 2px solid var(--azul-prime);
+        }
+
+        .btn-excluir {
+            background-color: #c93b3b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            float: right;
+        }
+
+        /* Área de Exportação */
+        .export-preview-box {
+            background-color: var(--branco);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            border: 1px dashed #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <sidebar>
+        <div class="logo-area">
+            <h1>COLÉGIO LUCÊ</h1>
+            <span>Monitoramento de conteúdo</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active" onclick="switchPage('dashboard', this)">1. Dashboard Geral</a></li>
+            <li><a href="#" onclick="switchPage('preencher-dash', this)">2. Preencher Dashboard</a></li>
+            <li><a href="#" onclick="switchPage('cadastro-post', this)">3. Lançar Post Diário</a></li>
+            <li><a href="#" onclick="switchPage('calendario', this)">4. Linha Editorial</a></li>
+            <li><a href="#" onclick="switchPage('exportar-pdf', this)">5. Exportar PDF</a></li>
+        </ul>
+    </sidebar>
+
+    <main>
+        
+        <div id="dashboard" class="page active-page">
+            <div class="page-header">
+                <h2>Dashboard de Monitoramento</h2>
+            </div>
+            
+            <div class="cards-grid">
+                <div class="card-metrica"><p>Total Seguidores</p><h3 id="d-tot-seg">0</h3></div>
+                <div class="card-metrica"><p>Novos Seguidores</p><h3 id="d-nov-seg">0</h3></div>
+                <div class="card-metrica"><p>Seguidores Perdidos</p><h3 id="d-per-seg">0</h3></div>
+                <div class="card-metrica destaque"><p>Taxa Engajamento</p><h3 id="d-eng-geral">0%</h3></div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card-metrica"><p>Alcance (Contas)</p><h3 id="d-alcance">0</h3></div>
+                <div class="card-metrica"><p>Impressões</p><h3 id="d-impressoes">0</h3></div>
+                <div class="card-metrica"><p>Visitas ao Perfil</p><h3 id="d-visitas">0</h3></div>
+                <div class="card-metrica"><p>Cliques Link Bio</p><h3 id="d-cliques">0</h3></div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card-metrica"><p>Mensagens (Direct)</p><h3 id="d-mensagens">0</h3></div>
+                <div class="card-metrica"><p>Compartilhamentos</p><h3 id="d-compartilhamentos">0</h3></div>
+                <div class="card-metrica"><p>Salvamentos</p><h3 id="d-salvamentos">0</h3></div>
+                <div class="card-metrica"><p>Curtidas Totais</p><h3 id="d-curtidas-totais">0</h3></div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-container">
+                    <h3 style="color: var(--azul-prime); margin-bottom: 15px; font-size: 14px;">Curva de Engajamento Semanal</h3>
+                    <canvas id="chartEngajamento" height="110"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3 style="color: var(--azul-prime); margin-bottom: 15px; font-size: 14px;">Ganho vs Perda de Público</h3>
+                    <canvas id="chartSeguidores" height="230"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="preencher-dash" class="page">
+            <div class="page-header">
+                <h2>Preencher Dados Globais do Dashboard</h2>
+            </div>
+            <div class="form-container">
+                <form id="form-dash-global" onsubmit="salvarDadosGlobais(event)">
+                    <div class="form-section-title">Comunidade & Seguidores</div>
+                    <div class="form-grid-3">
+                        <div class="form-group"><label>Total de Seguidores</label><input type="number" id="in-tot-seg" placeholder="0"></div>
+                        <div class="form-group"><label>Novos Seguidores</label><input type="number" id="in-nov-seg" placeholder="0"></div>
+                        <div class="form-group"><label>Seguidores Perdidos</label><input type="number" id="in-per-seg" placeholder="0"></div>
+                    </div>
+                    <div class="form-section-title">Alcance & Visibilidade</div>
+                    <div class="form-grid-3">
+                        <div class="form-group"><label>Contas Alcançadas</label><input type="number" id="in-alcance" placeholder="0"></div>
+                        <div class="form-group"><label>Total de Impressões</label><input type="number" id="in-impressoes" placeholder="0"></div>
+                        <div class="form-group"><label>Visitas ao Perfil</label><input type="number" id="in-visitas" placeholder="0"></div>
+                    </div>
+                    <div class="form-section-title">Interações & Conversão</div>
+                    <div class="form-grid-3">
+                        <div class="form-group"><label>Cliques no Link da Bio</label><input type="number" id="in-cliques" placeholder="0"></div>
+                        <div class="form-group"><label>Mensagens Diretas</label><input type="number" id="in-mensagens" placeholder="0"></div>
+                        <div class="form-group">
+                            <label>Dia da Semana (Gráfico)</label>
+                            <select id="in-dia-grafico">
+                                <option value="0">Segunda</option> <option value="1">Terça</option> <option value="2">Quarta</option>
+                                <option value="3">Quinta</option> <option value="4">Sexta</option> <option value="5">Sábado</option> <option value="6">Domingo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-enviar">Atualizar Painel Principal</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="cadastro-post" class="page">
+            <div class="page-header">
+                <h2>Preenchimento Diário de Posts Específicos</h2>
+            </div>
+            <div class="form-container">
+                <form id="form-post-diario" onsubmit="salvarPostDiario(event)">
+                    <div class="form-group"><label>Título do Conteúdo</label><input type="text" id="p-titulo" required></div>
+                    <div class="form-group"><label>Link do Conteúdo</label><input type="url" id="p-link" required></div>
+                    <div class="form-grid-3">
+                        <div class="form-group"><label>Curtidas</label><input type="number" id="p-curtidas" required></div>
+                        <div class="form-group"><label>Compartilhamentos</label><input type="number" id="p-compartilhamentos" required></div>
+                        <div class="form-group"><label>Salvamentos</label><input type="number" id="p-salvamentos" required></div>
+                    </div>
+                    <div class="form-group"><label>Taxa de Engajamento (%)</label><input type="number" step="0.1" id="p-engajamento" required></div>
+                    <button type="submit" class="btn-enviar">Subir Post para o Dashboard</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="calendario" class="page">
+            <div class="page-header">
+                <h2>Linha Editorial & Planejamento Diário</h2>
+            </div>
+
+            <div class="form-container">
+                <div class="form-section-title">Agendar Novo Conteúdo na Linha Editorial</div>
+                <form id="form-calendario" onsubmit="adicionarEventoCalendario(event)">
+                    <div class="form-grid-3">
+                        <div class="form-group">
+                            <label>Dia do Mês (1 a 15)</label>
+                            <input type="number" id="cal-dia" min="1" max="15" placeholder="Ex: 5" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Título do Conteúdo</label>
+                            <input type="text" id="cal-titulo" placeholder="Ex: Post de Volta às Aulas" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Entrega</label>
+                            <input type="text" id="cal-data-entrega" placeholder="Ex: 05/08/2026" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Descrição da Linha Editorial / Conteúdo</label>
+                        <textarea id="cal-descricao" rows="2" placeholder="Descreva os detalhes da arte ou legenda..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Link da Pasta do Google Drive</label>
+                        <input type="url" id="cal-drive" placeholder="https://drive.google.com/..." required>
+                    </div>
+                    <button type="submit" class="btn-enviar" style="background-color: var(--laranja-sec);">Inserir no Calendário</button>
+                </form>
+            </div>
+
+            <div class="calendar-grid" id="grade-calendario">
+                <div class="calendar-day-head">Dom</div> <div class="calendar-day-head">Seg</div> <div class="calendar-day-head">Ter</div>
+                <div class="calendar-day-head">Qua</div> <div class="calendar-day-head">Qui</div> <div class="calendar-day-head">Sex</div> <div class="calendar-day-head">Sáb</div>
+            </div>
+        </div>
+
+        <div id="exportar-pdf" class="page">
+            <div class="page-header">
+                <h2>Exportação de Relatório Executivo</h2>
+            </div>
+            <div class="export-preview-box">
+                <h3 style="color: var(--azul-prime); margin-bottom: 10px;">Gerar Documento PDF</h3>
+                <p style="font-size: 13px; margin-bottom: 20px; color: #555;">Clique no botão abaixo para baixar um relatório completo contendo todos os dados alimentados no painel principal organizados para apresentação formal.</p>
+                <button class="btn-enviar" onclick="gerarPDF()" style="background-color: var(--laranja-sec);">📥 Baixar Relatório em PDF</button>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="calendarModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitulo">Título</h3>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong>Data de Entrega:</strong> <span id="modalData">00/00/0000</span></p>
+                <p style="margin-top: 10px;"><strong>Descrição do Conteúdo:</strong></p>
+                <p id="modalDescricao" style="color: #666; margin-top: 5px; font-size: 13px;"></p>
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+                <strong>Pasta de Arquivos:</strong><br>
+                <a href="#" id="modalDrive" target="_blank" class="link-drive">📁 Abrir Pasta no Google Drive</a>
+                
+                <button class="btn-excluir" id="btnExcluirEvento">Excluir Conteúdo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bancoEventos = {
+            3: { id: 3, titulo: 'Volta às Aulas', data: '03/08/2026', desc: 'Post de boas-vindas para os alunos veteranos e novatos.', drive: 'https://drive.google.com' },
+            6: { id: 6, titulo: 'Reunião de Pais', data: '06/08/2026', desc: 'Card informativo com horários e salas.', drive: 'https://drive.google.com' }
+        };
+
+        let totalCurtidas = 0, totalCompartilhamentos = 0, totalSalvamentos = 0;
+        let eventoIdSelecionado = null;
+
+        function switchPage(pageId, element) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active-page');
+            element.classList.add('active');
+        }
+
+        function renderizarCalendario() {
+            const grid = document.getElementById('grade-calendario');
+            const cabecalhos = Array.from(grid.querySelectorAll('.calendar-day-head'));
+            grid.innerHTML = '';
+            cabecalhos.forEach(c => grid.appendChild(c));
+
+            for (let i = 1; i <= 15; i++) {
+                const dayBox = document.createElement('div');
+                dayBox.className = 'calendar-day';
+                dayBox.innerHTML = `<div class="day-number">${i}</div><div class="event-container" id="day-${i}"></div>`;
+                grid.appendChild(dayBox);
+
+                if (bancoEventos[i]) {
+                    const container = dayBox.querySelector('.event-container');
+                    const tag = document.createElement('div');
+                    tag.className = 'event-tag';
+                    tag.innerText = bancoEventos[i].titulo;
+                    tag.onclick = (e) => {
+                        e.stopPropagation();
+                        mostrarDetalhesEvento(i);
+                    };
+                    container.appendChild(tag);
+                }
+            }
+        }
+
+        function adicionarEventoCalendario(event) {
+            event.preventDefault();
+            const dia = parseInt(document.getElementById('cal-dia').value);
+            const titulo = document.getElementById('cal-titulo').value;
+            const dataEntrega = document.getElementById('cal-data-entrega').value;
+            const descricao = document.getElementById('cal-descricao').value;
+            const drive = document.getElementById('cal-drive').value;
+
+            bancoEventos[dia] = { id: dia, titulo: titulo, data: dataEntrega, desc: descricao, drive: drive };
+            
+            renderizarCalendario();
+            document.getElementById('form-calendario').reset();
+            alert("Conteúdo agendado com sucesso na Linha Editorial!");
+        }
+
+        function mostrarDetalhesEvento(dia) {
+            eventoIdSelecionado = dia;
+            const ev = bancoEventos[dia];
+            document.getElementById('modalTitulo').innerText = ev.titulo;
+            document.getElementById('modalData').innerText = ev.data;
+            document.getElementById('modalDescricao').innerText = ev.desc;
+            document.getElementById('modalDrive').href = ev.drive;
+            document.getElementById('calendarModal').style.display = 'flex';
+        }
+
+        document.getElementById('btnExcluirEvento').onclick = function() {
+            if (eventoIdSelecionado && confirm("Deseja realmente remover este conteúdo do planejamento?")) {
+                delete bancoEventos[eventoIdSelecionado];
+                closeModal();
+                renderizarCalendario();
+            }
+        };
+
+        function closeModal() {
+            document.getElementById('calendarModal').style.display = 'none';
+            eventoIdSelecionado = null;
+        }
+
+        function salvarDadosGlobais(event) {
+            event.preventDefault();
+            document.getElementById('d-tot-seg').innerText = Number(document.getElementById('in-tot-seg').value || 0).toLocaleString('pt-BR');
+            document.getElementById('d-nov-seg').innerText = Number(document.getElementById('in-nov-seg').value || 0).toLocaleString('pt-BR');
+            document.getElementById('d-per-seg').innerText = Number(document.getElementById('in-per-seg').value || 0).toLocaleString('pt-BR');
+            document.getElementById('d-alcance').innerText = Number(document.getElementById('in-alcance').value || 0).toLocaleString('pt-BR');
+            document.getElementById('d-impressoes').innerText = Number(document.getElementById('in-impressoes').value || 0).toLocaleString('pt-BR');
+            document.getElementById('d-visitas').innerText = Number(document.getElementById('in-visitas').value || 0).toLocaleString('pt-BR');
+            document.getElementById('d-cliques').innerText = Number(document.getElementById('in-cliques').value || 0).toLocaleString('pt-BR');
+            document.getElementById('d-mensagens').innerText = Number(document.getElementById('in-mensagens').value || 0).toLocaleString('pt-BR');
+
+            chartSeguidores.data.datasets[0].data = [document.getElementById('in-nov-seg').value, document.getElementById('in-per-seg').value];
+            chartSeguidores.update();
+
+            alert("Métricas do painel salvas!");
+            switchPage('dashboard', document.querySelector('.nav-links a'));
+        }
+
+        function salvarPostDiario(event) {
+            event.preventDefault();
+            totalCurtidas += parseInt(document.getElementById('p-curtidas').value) || 0;
+            totalCompartilhamentos += parseInt(document.getElementById('p-compartilhamentos').value) || 0;
+            totalSalvamentos += parseInt(document.getElementById('p-salvamentos').value) || 0;
+            const engaj = parseFloat(document.getElementById('p-engajamento').value) || 0;
+            const diaSel = document.getElementById('in-dia-grafico').value;
+
+            document.getElementById('d-curtidas-totais').innerText = totalCurtidas.toLocaleString('pt-BR');
+            document.getElementById('d-compartilhamentos').innerText = totalCompartilhamentos.toLocaleString('pt-BR');
+            document.getElementById('d-salvamentos').innerText = totalSalvamentos.toLocaleString('pt-BR');
+            document.getElementById('d-eng-geral').innerText = engaj.toFixed(1) + "%";
+
+            chartEngajamento.data.datasets[0].data[diaSel] = engaj;
+            chartEngajamento.update();
+
+            alert("Métricas do post integradas!");
+            document.getElementById('form-post-diario').reset();
+            switchPage('dashboard', document.querySelector('.nav-links a'));
+        }
+
+        // Nova Função JS para capturar e processar o PDF
+        function gerarPDF() {
+            const dashboard = document.getElementById('dashboard');
+            
+            // Configurações do arquivo gerado
+            const opt = {
+                margin:       10,
+                filename:     'Relatorio_Monitoramento_Colegio_Luce.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            // Executa a compilação do container "dashboard" em PDF
+            html2pdf().set(opt).from(dashboard).save();
+        }
+
+        const chartEngajamento = new Chart(document.getElementById('chartEngajamento').getContext('2d'), {
+            type: 'line', data: { labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'], datasets: [{ label: 'Engajamento (%)', data: [0, 0, 0, 0, 0, 0, 0], borderColor: '#AA5956', backgroundColor: 'rgba(170, 89, 86, 0.1)', borderWidth: 3, fill: true }] }
+        });
+
+        const chartSeguidores = new Chart(document.getElementById('chartSeguidores').getContext('2d'), {
+            type: 'bar', data: { labels: ['Ganhos', 'Perdidos'], datasets: [{ label: 'Seguidores', data: [0, 0], backgroundColor: ['#041B61', '#AA5956'] }] }
+        });
+
+        renderizarCalendario();
+    </script>
+</body>
+</html>
